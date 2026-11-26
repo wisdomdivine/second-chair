@@ -1,0 +1,21 @@
+{
+  "name": "second-chair",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "contracts",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "build": "npm --workspace=server run build && npm --workspace=client run build",
+    "typecheck": "npm --workspace=server run typecheck && npm --workspace=client run typecheck",
+    "test": "npm --workspace=server run test",
+    "eval": "npm --workspace=server run eval",
+    "pack": "npm --workspace=client run pack",
+    "simulate": "npm --workspace=client run simulate"
+  }
+}

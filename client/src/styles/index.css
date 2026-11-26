@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Universal Sans Display", "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Universal Sans Text", "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-tesla-ink: #171A20;
+  --color-tesla-muted: #5C5E62;
+  --color-tesla-subtle: #8E9095;
+  --color-tesla-surface: #F4F4F4;
+  --color-tesla-line: #E5E7EB;
+  --color-tesla-blue: #3E6AE1;
+  --color-tesla-blue-hover: #3457B1;
+  --color-tesla-dark: #0B0C0E;
+  --color-g2-green: #3CFA44;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #171A20;
+    background-color: #FFFFFF;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  button,
+  a,
+  select,
+  summary,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+}
