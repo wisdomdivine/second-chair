@@ -55,7 +55,7 @@ Three independent async workers share an in memory rolling transcript buffer:
 ```text
 second-chair/
   contracts/        Frozen shared TypeScript types (@second-chair/contracts)
-  supabase/         PostgreSQL schema migration (supabase/migrations/001_init.sql)
+  supabase/         PostgreSQL schema migration (supabase/migrations/20261126000001_init.sql)
   server/src/
     audio/          PCM16 WAV wrapper, RMS VAD, Groq/OpenAI Whisper STT, RAM buffer, replay CLI
     brain/          Claude Answerer, Scribe, Drafter, MiniSearch index, Zod schemas
@@ -113,7 +113,7 @@ cp .env.example .env
 
 ### 3. Apply Supabase schema (when using Supabase)
 
-Run `supabase/migrations/001_init.sql` in the Supabase SQL Editor (or via `supabase db push`). This creates `sessions`, `pairing_codes`, `oauth_tokens`, and `commitments` with Row Level Security enabled.
+Run `supabase/migrations/20261126000001_init.sql` in the Supabase SQL Editor (or via `supabase db query --linked -f supabase/migrations/20261126000001_init.sql`). This creates `sessions`, `pairing_codes`, `oauth_tokens`, and `commitments` with Row Level Security enabled.
 
 ### 4. Configure Google OAuth (for Gmail drafts)
 

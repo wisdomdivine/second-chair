@@ -13,3 +13,4 @@ build/
 coverage/
 .turbo/
 *.log
+supabase/.temp/

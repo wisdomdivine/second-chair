@@ -1,5 +1,12 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { IntegrationStatus } from '@second-chair/contracts';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Load repo-root .env first, then optional server/.env overrides
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 export interface ServerConfig {
   port: number;
