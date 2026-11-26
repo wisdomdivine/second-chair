@@ -10,6 +10,19 @@ AI Assistants & Work (Heads Up: Even Realities Hackathon by TVM Ventures & Daos 
 
 Core integrations: **Claude** (`claude-sonnet-5-5` & `claude-haiku-5-5`), **Notion**, and **Google Workspace (Gmail)**, backed by **Supabase** and live **Even Hub SDK 0.0.16** hardware & simulator support.
 
+## Visual Walkthrough & Verification Evidence
+
+![Second Chair Desktop Overview with 3D Even G2 Glasses Viewer](docs/media/desktop-overview.png)
+
+| Direct 576x288 G2 Lens Readout | Mobile Overview (`390x844`) | Mobile Drawer Navigation |
+| :---: | :---: | :---: |
+| ![Direct G2 Lens](docs/media/direct-lens.png) | ![Mobile Overview](docs/media/mobile-overview.png) | ![Mobile Navigation Drawer](docs/media/mobile-drawer.png) |
+
+Recorded live verification sessions:
+- [Desktop multi page walkthrough (`docs/media/walkthrough-desktop.mp4`)](docs/media/walkthrough-desktop.mp4)
+- [Desktop floating bottom dock verification (`docs/media/walkthrough-desktop-dock.mp4`)](docs/media/walkthrough-desktop-dock.mp4)
+- [Mobile responsive & hamburger drawer verification (`docs/media/walkthrough-mobile-nav.mp4`)](docs/media/walkthrough-mobile-nav.mp4)
+
 ## Why Second Chair
 
 Most smart glasses tools focus on pre meeting briefs or after the fact note capture. Second Chair works **during the meeting**, using what was just said:
