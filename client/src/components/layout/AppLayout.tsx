@@ -46,7 +46,7 @@ export function AppLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-[#E5E7EB] pt-10 pb-32 sm:pt-12 sm:pb-36">
+      <footer className="border-t border-[#E5E7EB] pt-10 pb-16 sm:pt-12 md:pb-36">
         <Container>
           <div className="flex flex-col justify-between gap-4 text-[13px] text-[#5C5E62] sm:flex-row sm:items-center">
             <span className="inline-flex items-center gap-2.5 text-[#171A20]">

@@ -37,9 +37,9 @@ export function BottomDock({ items = DEFAULT_DOCK_ITEMS }: BottomDockProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: TESLA_EASE }}
-      className="fixed bottom-6 left-1/2 z-40 w-max max-w-[calc(100vw-24px)] -translate-x-1/2 sm:bottom-8"
+      className="fixed bottom-8 left-1/2 z-40 hidden w-max -translate-x-1/2 md:block"
     >
-      <div className="flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-white p-1.5 sm:gap-1.5 sm:p-2">
+      <div className="flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white p-2">
         {items.map((item) => {
           const isActive =
             item.to === '/'
@@ -53,7 +53,7 @@ export function BottomDock({ items = DEFAULT_DOCK_ITEMS }: BottomDockProps) {
               aria-label={item.label}
               aria-current={isActive ? 'page' : undefined}
               className={[
-                'relative inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors duration-150 sm:px-4',
+                'relative inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors duration-150',
                 isActive
                   ? 'text-white'
                   : 'text-[#5C5E62] hover:bg-[#F4F4F4] hover:text-[#171A20]',
@@ -68,9 +68,7 @@ export function BottomDock({ items = DEFAULT_DOCK_ITEMS }: BottomDockProps) {
               ) : null}
               <span className="relative z-10 inline-flex items-center gap-2">
                 <HugeiconsIcon icon={item.icon} size={18} strokeWidth={1.75} />
-                <span className={isActive ? 'inline sm:inline' : 'hidden sm:inline'}>
-                  {item.label}
-                </span>
+                <span>{item.label}</span>
               </span>
             </NavLink>
           );

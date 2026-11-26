@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BottomDock, Button, Container, Input, LogoMark, Notice, PageTransition } from '../components/ui';
+import { BottomDock, Button, Container, Input, Notice, PageTransition, TopNav } from '../components/ui';
 import { getGoogleAuthStartUrl } from '../lib/api';
 
 export function PairPage() {
@@ -27,29 +27,19 @@ export function PairPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#171A20]">
-      <header className="border-b border-[#E5E7EB]">
-        <Container narrow>
-          <div className="flex h-16 items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="inline-flex cursor-pointer items-center gap-3 font-display text-[13px] font-semibold tracking-[0.2em] text-[#171A20] uppercase"
-            >
-              <LogoMark variant="black" size={32} />
-              <span>SECOND CHAIR</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="cursor-pointer rounded-full px-4 py-2 text-[14px] font-medium text-[#5C5E62] hover:bg-[#F4F4F4] hover:text-[#171A20]"
-            >
-              Back to overview
-            </button>
-          </div>
-        </Container>
-      </header>
+      <TopNav
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="cursor-pointer rounded-full px-4 py-2 text-[14px] font-medium text-[#5C5E62] hover:bg-[#F4F4F4] hover:text-[#171A20]"
+          >
+            Back to overview
+          </button>
+        }
+      />
 
-      <main className="flex flex-1 items-center pt-12 pb-32 sm:pt-16 sm:pb-36">
+      <main className="flex flex-1 items-center pt-12 pb-16 sm:pt-16 md:pb-36">
         <Container narrow>
           <PageTransition>
             <div className="mx-auto max-w-[440px]">
