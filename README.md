@@ -2,13 +2,17 @@
 
 **Live meeting copilot for Even Realities G2 smart glasses.**
 
+Live web companion: https://second-chair-app.pages.dev
+
 Tap once during a meeting to pull a grounded three line answer directly from your Notion notes onto your lenses with its source. Quietly in the background, Second Chair catches spoken commitments. When the meeting ends, approve each promise with one tap to create Notion tasks and save a follow up draft in Gmail. Nothing is ever sent automatically.
+
+Unlike Even AI on its own, Second Chair answers strictly from your private Notion workspace with source citations and turns spoken promises into approved Notion tasks and unsent Gmail drafts.
 
 ## Track
 
 AI Assistants & Work (Heads Up: Even Realities Hackathon by TVM Ventures & Daos Hub)
 
-Core integrations: **Gemini** (`gemini-3.5-flash-lite`) and **Groq** (`whisper-large-v3-turbo` STT + `openai/gpt-oss` fallback), **Notion**, and **Google Workspace (Gmail)**, backed by **Supabase**, **Cloudflare Workers**, and live **Even Hub SDK 0.0.16** hardware & simulator support.
+Core integrations: **Gemini** (`gemini-3.5-flash-lite`) and **Groq** (`whisper-large-v3-turbo` STT + `openai/gpt-oss` fallback), **Notion**, and **Google Workspace (Gmail)**, backed by **Supabase**, **Cloudflare Pages & Workers**, and live **Even Hub SDK 0.0.16** hardware & simulator support.
 
 ## Visual Walkthrough & Verification Evidence
 
