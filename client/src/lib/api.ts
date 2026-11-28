@@ -44,6 +44,13 @@ export async function createSession(): Promise<{ sessionId: string; session: Mee
   return parseJson<{ sessionId: string; session: MeetingSession }>(res);
 }
 
+export async function fetchSession(
+  sessionId: string,
+): Promise<{ session: MeetingSession; commitments: Commitment[] }> {
+  const res = await fetch(apiUrl(`/api/session/${encodeURIComponent(sessionId)}`));
+  return parseJson<{ session: MeetingSession; commitments: Commitment[] }>(res);
+}
+
 export async function startSession(sessionId: string): Promise<MeetingSession> {
   const res = await fetch(apiUrl('/api/session/start'), {
     method: 'POST',

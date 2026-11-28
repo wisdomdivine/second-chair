@@ -37,6 +37,7 @@ import {
   fetchIntegrationStatus,
   fetchPairingStatus,
   fetchRecentSessions,
+  fetchSession,
   finalizeMeeting,
   refreshNotes,
   sendTranscriptText,
@@ -157,6 +158,8 @@ export function MeetingProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const SESSION_STORAGE_KEY = 'second_chair_session_id';
+
   const initFreshSession = useCallback(async () => {
     try {
       const [integrationState, created, history] = await Promise.all([
@@ -164,6 +167,11 @@ export function MeetingProvider({ children }: { children: ReactNode }) {
         createSession(),
         fetchRecentSessions().catch(() => [] as MeetingSession[]),
       ]);
+      try {
+        window.sessionStorage.setItem(SESSION_STORAGE_KEY, created.sessionId);
+      } catch {
+        // Ignore storage restrictions
+      }
       setStatus(integrationState);
       setSession(created.session);
       setRecentSessions(history);
@@ -184,7 +192,62 @@ export function MeetingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void initFreshSession();
+    let cancelled = false;
+    (async () => {
+      let savedId: string | null = null;
+      try {
+        savedId = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
+      } catch {
+        savedId = null;
+      }
+
+      if (savedId) {
+        try {
+          const [integrationState, resumed, history] = await Promise.all([
+            fetchIntegrationStatus(),
+            fetchSession(savedId),
+            fetchRecentSessions().catch(() => [] as MeetingSession[]),
+          ]);
+          if (cancelled) return;
+          if (resumed.session.status !== 'finalized') {
+            setStatus(integrationState);
+            setSession(resumed.session);
+            setRecentSessions(history);
+            sessionIdRef.current = resumed.session.id;
+            setCommitments(resumed.commitments);
+            setScreen(
+              resumed.session.status === 'listening'
+                ? 'LISTENING'
+                : resumed.session.status === 'reviewing'
+                  ? 'REVIEW'
+                  : 'IDLE',
+            );
+            if (resumed.session.notesIndexedCount === 0 && integrationState.notion) {
+              void refreshNotes(resumed.session.id)
+                .then((notes) => {
+                  if (!cancelled) {
+                    setSession((prev) =>
+                      prev ? { ...prev, notesIndexedCount: notes.pageCount } : prev,
+                    );
+                  }
+                })
+                .catch(() => undefined);
+            }
+            return;
+          }
+        } catch {
+          // Saved session unavailable; create a fresh one below
+        }
+      }
+
+      if (!cancelled) {
+        await initFreshSession();
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [initFreshSession]);
 
   useEffect(() => {
