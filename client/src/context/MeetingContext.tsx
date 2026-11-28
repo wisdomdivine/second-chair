@@ -193,7 +193,10 @@ export function MeetingProvider({ children }: { children: ReactNode }) {
 
     return subscribeSessionEvents(id, (event) => {
       if (event.type === 'transcript') {
-        setTranscript((prev) => [...prev, event.chunk]);
+        setTranscript((prev) => {
+          if (prev.some((item) => item.id === event.chunk.id)) return prev;
+          return [...prev, event.chunk];
+        });
       } else if (event.type === 'commitment') {
         setCommitments((prev) => {
           if (prev.some((item) => item.id === event.commitment.id)) return prev;
@@ -449,7 +452,11 @@ export function MeetingProvider({ children }: { children: ReactNode }) {
     const id = sessionIdRef.current;
     if (!id) return;
     try {
-      await sendTranscriptText(id, text);
+      const chunk = await sendTranscriptText(id, text);
+      setTranscript((prev) => {
+        if (prev.some((item) => item.id === chunk.id)) return prev;
+        return [...prev, chunk];
+      });
     } catch (err) {
       setNotice({
         text: err instanceof Error ? err.message : 'Unable to add conversation text.',

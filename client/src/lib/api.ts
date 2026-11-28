@@ -154,7 +154,7 @@ export function subscribeSessionEvents(
   sessionId: string,
   onEvent: (event: ServerEvent) => void,
 ): () => void {
-  const source = new EventSource(apiUrl(`/api/events?sessionId=${encodeURIComponent(sessionId)}`));
+  const source = new EventSource(apiUrl(`/api/stream?sessionId=${encodeURIComponent(sessionId)}`));
   const eventTypes: ServerEvent['type'][] = [
     'transcript',
     'commitment',

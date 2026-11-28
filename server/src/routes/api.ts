@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { streamSSE } from 'hono/streaming';
 import { z } from 'zod';
@@ -199,8 +199,8 @@ export function createApp(config: ServerConfig, manager: SessionManager): Hono {
     }
   });
 
-  // Server-Sent Events stream for glasses + companion app
-  app.get('/api/events', (c) => {
+  // Server-Sent Events stream for glasses + companion app (/api/stream avoids ad blockers; /api/events kept for compatibility)
+  const handleSseStream = (c: Context) => {
     const sessionId = c.req.query('sessionId') ?? '';
     if (!sessionId) {
       return c.json({ error: 'sessionId query parameter is required.' }, 400);
@@ -231,7 +231,10 @@ export function createApp(config: ServerConfig, manager: SessionManager): Hono {
         await stream.sleep(1000);
       }
     });
-  });
+  };
+
+  app.get('/api/stream', handleSseStream);
+  app.get('/api/events', handleSseStream);
 
   // On-demand Answerer (tap while listening)
   app.post('/api/ask', async (c) => {
