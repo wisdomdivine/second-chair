@@ -14,7 +14,7 @@ import { answerFromNotes } from '../brain/answerer.js';
 import { draftFollowUpEmail } from '../brain/drafter.js';
 import { NotesIndex } from '../brain/notesIndex.js';
 import { extractCommitments } from '../brain/scribe.js';
-import type { ServerConfig } from '../config.js';
+import type { ServerConfig } from '../configTypes.js';
 import {
   buildGoogleAuthUrl,
   createGmailDraft,

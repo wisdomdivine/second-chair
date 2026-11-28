@@ -15,8 +15,8 @@
       "name": "network",
       "desc": "Connect to the Second Chair backend for transcription, Notion search, and Gmail draft creation.",
       "whitelist": [
-        "http://localhost:8787",
-        "https://api.secondchair.app"
+        "https://second-chair.spe-ui.workers.dev",
+        "http://localhost:8787"
       ]
     }
   ],

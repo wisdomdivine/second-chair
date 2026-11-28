@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { streamSSE } from 'hono/streaming';
 import { z } from 'zod';
-import { getIntegrationStatus, type ServerConfig } from '../config.js';
+import { getIntegrationStatus, type ServerConfig } from '../configTypes.js';
 import type { SessionManager } from '../runtime/sessionManager.js';
 
 const AskBodySchema = z.object({
