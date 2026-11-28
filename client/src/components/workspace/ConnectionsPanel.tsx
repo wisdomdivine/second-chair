@@ -72,9 +72,17 @@ export function ConnectionsPanel({
         />
 
         <DetailRow
-          label="Claude intelligence"
+          label="AI intelligence"
           description="Answers questions strictly from your notes and catches spoken promises."
-          value={status?.anthropic ? 'Ready' : 'Not configured on server'}
+          value={
+            status?.ai === 'gemini-groq'
+              ? 'Gemini and Groq'
+              : status?.ai === 'gemini'
+                ? 'Gemini'
+                : status?.ai === 'groq'
+                  ? 'Groq'
+                  : 'Not configured on server'
+          }
         />
 
         <DetailRow

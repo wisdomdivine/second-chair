@@ -1,15 +1,20 @@
-import Anthropic from '@anthropic-ai/sdk';
 import type { Commitment } from '@second-chair/contracts';
-import type { BrainConfig } from './answerer.js';
+import { generateStructuredJson, type BrainConfig } from './llm.js';
 import {
   DraftOutputSchema,
-  extractJsonObject,
   formatIsoDatePlainEnglish,
   sanitizeLensLine,
   sanitizeMultilineCopy,
 } from './schemas.js';
 
-const DEFAULT_FAST_MODEL = 'claude-haiku-5-5';
+const DRAFT_JSON_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  properties: {
+    subject: { type: 'string' },
+    body: { type: 'string' },
+  },
+  required: ['subject', 'body'],
+};
 
 const DRAFTER_SYSTEM_PROMPT = `You are Second Chair Drafter, an assistant that writes brief, clear follow up emails saved as Gmail drafts.
 
@@ -41,26 +46,11 @@ function formatCommitmentLineForPrompt(item: Commitment, index: number): string 
   return `${index + 1}. Task: ${cleanText} (owner: ${ownerLabel}${dueClause})`;
 }
 
-function extractTextFromAnthropicMessage(
-  content: Anthropic.Messages.ContentBlock[],
-): string {
-  return content
-    .filter((block): block is Anthropic.Messages.TextBlock => block.type === 'text')
-    .map((block) => block.text)
-    .join('\n')
-    .trim();
-}
-
 export async function draftFollowUpEmail(params: {
   approvedCommitments: Commitment[];
   meetingTitle?: string;
   config: BrainConfig;
 }): Promise<{ subject: string; body: string }> {
-  const apiKey = params.config.apiKey?.trim();
-  if (!apiKey) {
-    throw new Error('Anthropic API key is not configured on the server.');
-  }
-
   const cleanTitle = params.meetingTitle
     ? sanitizeLensLine(params.meetingTitle)
     : undefined;
@@ -74,20 +64,16 @@ export async function draftFollowUpEmail(params: {
 
   const userPrompt = `${cleanTitle ? `Meeting title: ${cleanTitle}\n\n` : ''}Approved commitments to include:\n${taskSummary}`;
 
-  const client = new Anthropic({ apiKey });
-  const model = params.config.fastModel?.trim() || DEFAULT_FAST_MODEL;
-
-  const response = await client.messages.create({
-    model,
-    max_tokens: 450,
+  const { data: parsed } = await generateStructuredJson({
+    task: 'fast',
+    systemPrompt: DRAFTER_SYSTEM_PROMPT,
+    userPrompt,
+    schema: DraftOutputSchema,
+    jsonSchema: DRAFT_JSON_SCHEMA,
     temperature: 0.2,
-    system: DRAFTER_SYSTEM_PROMPT,
-    messages: [{ role: 'user', content: userPrompt }],
+    maxTokens: 450,
+    config: params.config,
   });
-
-  const rawText = extractTextFromAnthropicMessage(response.content);
-  const rawJson = extractJsonObject(rawText);
-  const parsed = DraftOutputSchema.parse(rawJson);
 
   const subject = sanitizeLensLine(parsed.subject) || 'Follow up from today';
   const body = sanitizeMultilineCopy(parsed.body);

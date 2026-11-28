@@ -24,7 +24,7 @@ serve(
   (info) => {
     console.log(`Second Chair server listening on http://localhost:${info.port}`);
     console.log(
-      `Integrations: storage=${status.storageBackend}, claude=${status.anthropic}, stt=${status.stt}, notion=${status.notion}, google=${status.googleOAuth}`,
+      `Integrations: storage=${status.storageBackend}, ai=${status.ai}, stt=${status.stt}, notion=${status.notion}, google=${status.googleOAuth}`,
     );
   },
 );

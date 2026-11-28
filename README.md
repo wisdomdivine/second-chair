@@ -8,7 +8,7 @@ Tap once during a meeting to pull a grounded three line answer directly from you
 
 AI Assistants & Work (Heads Up: Even Realities Hackathon by TVM Ventures & Daos Hub)
 
-Core integrations: **Claude** (`claude-sonnet-5-5` & `claude-haiku-5-5`), **Notion**, and **Google Workspace (Gmail)**, backed by **Supabase** and live **Even Hub SDK 0.0.16** hardware & simulator support.
+Core integrations: **Gemini** (`gemini-3.5-flash-lite`) and **Groq** (`whisper-large-v3-turbo` STT + `openai/gpt-oss` fallback), **Notion**, and **Google Workspace (Gmail)**, backed by **Supabase**, **Cloudflare Workers**, and live **Even Hub SDK 0.0.16** hardware & simulator support.
 
 ## Visual Walkthrough & Verification Evidence
 
@@ -38,10 +38,10 @@ Most smart glasses tools focus on pre meeting briefs or after the fact note capt
 Even G2 Glasses <-- BLE --> Even Realities App (WebView: client/)
                                    | HTTPS (whitelisted in client/app.json)
                                    v
-                            server/ (Node + TypeScript + Hono)
+                            server/ (Hono on Node or Cloudflare Workers)
       16 kHz PCM16 audio -> Groq Whisper (OpenAI fallback) -> RAM Transcript Buffer
                                    |                              |
-                        Answerer (Claude Sonnet 5.5)    Scribe (Claude Haiku 5.5)
+                     Answerer (Gemini / Groq)          Scribe (Gemini / Groq)
                                    |                              |
                        MiniSearch on Notion pages      Supabase (or local SQLite)
                                    |                              |
@@ -50,8 +50,8 @@ Even G2 Glasses <-- BLE --> Even Realities App (WebView: client/)
 
 Three independent async workers share an in memory rolling transcript buffer:
 - **Transcriber**: Buffers 16 kHz s16le mono PCM in RAM, skips silence with RMS voice activity detection, transcribes speech windows via Groq `whisper-large-v3-turbo` (with automatic OpenAI `whisper-1` fallback), and pushes `transcript` SSE events.
-- **Answerer**: Runs on demand on `POST /api/ask`, searches the in process MiniSearch Notion index, prompts Claude Sonnet 5.5 with strict grounding and Zod validation, and formats output to 3 lines x 42 chars with `@evenrealities/pretext`.
-- **Scribe**: Scans new transcript segments asynchronously via Claude Haiku 5.5, deduplicates commitments, stores them in Supabase, and streams live count updates to the glasses.
+- **Answerer**: Runs on demand on `POST /api/ask`, searches the in process MiniSearch Notion index, prompts Gemini (`gemini-3.5-flash-lite`) with automatic Groq (`openai/gpt-oss-120b`) fallback, strict grounding, and Zod validation, and formats output to 3 lines x 42 chars with `@evenrealities/pretext`.
+- **Scribe**: Scans new transcript segments asynchronously via Gemini with Groq (`openai/gpt-oss-20b`) fallback, deduplicates commitments, stores them in Supabase, and streams live count updates to the glasses.
 
 ## Privacy & Safety
 
@@ -71,7 +71,7 @@ second-chair/
   supabase/         PostgreSQL schema migration (supabase/migrations/20261126000001_init.sql)
   server/src/
     audio/          PCM16 WAV wrapper, RMS VAD, Groq/OpenAI Whisper STT, RAM buffer, replay CLI
-    brain/          Claude Answerer, Scribe, Drafter, MiniSearch index, Zod schemas
+    brain/          Gemini & Groq Answerer, Scribe, Drafter, MiniSearch index, Zod schemas
     integrations/   AES-256-GCM crypto, Supabase + SQLite DataStore, Notion API, Google OAuth & Gmail
     runtime/        Concurrent session orchestrator
     routes/         Hono REST + SSE API & Google OAuth callback
@@ -89,7 +89,7 @@ second-chair/
 ### Prerequisites
 
 - Node.js 22+ (tested on Node 26)
-- API keys for Anthropic (`ANTHROPIC_API_KEY`), Groq (`GROQ_API_KEY`) or OpenAI (`OPENAI_API_KEY`), and Notion (`NOTION_TOKEN`, `NOTION_NOTES_ROOT_ID`, `NOTION_TASKS_DB_ID`)
+- API keys for Gemini (`GEMINI_API_KEY`), Groq (`GROQ_API_KEY`) or OpenAI (`OPENAI_API_KEY`), and Notion (`NOTION_TOKEN`, `NOTION_NOTES_ROOT_ID`, `NOTION_TASKS_DB_ID`)
 - Optional: Supabase project (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) and Google Cloud OAuth Web Client (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`)
 
 ### 1. Install dependencies
@@ -114,8 +114,8 @@ cp .env.example .env
 | `SESSION_SECRET` | 32+ char secret for AES-256-GCM token encryption and HMAC OAuth state |
 | `SUPABASE_URL` | Supabase project URL (falls back to local Node SQLite if unset) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server only) |
-| `ANTHROPIC_API_KEY` | Anthropic API key for Claude Sonnet 5.5 and Haiku 5.5 |
-| `GROQ_API_KEY` | Groq API key for fast `whisper-large-v3-turbo` transcription |
+| `GEMINI_API_KEY` | Google Gemini API key for live Answerer, Scribe, and follow up Drafter |
+| `GROQ_API_KEY` | Groq API key for fast `whisper-large-v3-turbo` STT and automatic LLM fallback |
 | `OPENAI_API_KEY` | Optional OpenAI fallback for `whisper-1` transcription |
 | `NOTION_TOKEN` | Notion internal integration token shared with your demo workspace |
 | `NOTION_NOTES_ROOT_ID` | Optional root page ID in Notion containing meeting notes |
@@ -178,7 +178,7 @@ All application code, contracts, 3D glasses viewer, Even Hub bridge, backend wor
 External open source libraries and official SDKs used:
 - `@evenrealities/even_hub_sdk`, `@evenrealities/pretext`, `@evenrealities/evenhub-cli`, `@evenrealities/evenhub-simulator`
 - `react`, `react-dom`, `vite`, `tailwindcss`, `@hugeicons/react`, `@hugeicons/core-free-icons`, `three`
-- `hono`, `@hono/node-server`, `@anthropic-ai/sdk`, `@supabase/supabase-js`, `minisearch`, `zod`, `dotenv`
+- `hono`, `@hono/node-server`, `@google/genai`, `@supabase/supabase-js`, `minisearch`, `zod`, `dotenv`
 
 ## Known Limits
 

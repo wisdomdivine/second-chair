@@ -25,10 +25,12 @@ export interface WorkerEnv {
   SESSION_SECRET?: string;
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
-  ANTHROPIC_API_KEY?: string;
-  ANTHROPIC_ANSWER_MODEL?: string;
-  ANTHROPIC_FAST_MODEL?: string;
+  GEMINI_API_KEY?: string;
+  GEMINI_ANSWER_MODEL?: string;
+  GEMINI_FAST_MODEL?: string;
   GROQ_API_KEY?: string;
+  GROQ_ANSWER_MODEL?: string;
+  GROQ_FAST_MODEL?: string;
   OPENAI_API_KEY?: string;
   NOTION_TOKEN?: string;
   NOTION_NOTES_ROOT_ID?: string;
@@ -47,10 +49,12 @@ function buildConfigFromEnv(env: WorkerEnv, requestOrigin: string): ServerConfig
       cleanEnv(env.SESSION_SECRET) ?? 'second-chair-worker-default-secret-set-via-wrangler',
     supabaseUrl: cleanEnv(env.SUPABASE_URL),
     supabaseServiceRoleKey: cleanEnv(env.SUPABASE_SERVICE_ROLE_KEY),
-    anthropicApiKey: cleanEnv(env.ANTHROPIC_API_KEY),
-    anthropicAnswerModel: cleanEnv(env.ANTHROPIC_ANSWER_MODEL) ?? 'claude-sonnet-5-5',
-    anthropicFastModel: cleanEnv(env.ANTHROPIC_FAST_MODEL) ?? 'claude-haiku-5-5',
+    geminiApiKey: cleanEnv(env.GEMINI_API_KEY),
+    geminiAnswerModel: cleanEnv(env.GEMINI_ANSWER_MODEL) ?? 'gemini-3.5-flash-lite',
+    geminiFastModel: cleanEnv(env.GEMINI_FAST_MODEL) ?? 'gemini-3.5-flash-lite',
     groqApiKey: cleanEnv(env.GROQ_API_KEY),
+    groqAnswerModel: cleanEnv(env.GROQ_ANSWER_MODEL) ?? 'openai/gpt-oss-120b',
+    groqFastModel: cleanEnv(env.GROQ_FAST_MODEL) ?? 'openai/gpt-oss-20b',
     openaiApiKey: cleanEnv(env.OPENAI_API_KEY),
     notionToken: cleanEnv(env.NOTION_TOKEN),
     notionNotesRootId: cleanEnv(env.NOTION_NOTES_ROOT_ID),

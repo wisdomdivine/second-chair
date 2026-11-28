@@ -1,16 +1,32 @@
 import { randomUUID } from 'node:crypto';
-import Anthropic from '@anthropic-ai/sdk';
 import type { Commitment } from '@second-chair/contracts';
-import type { BrainConfig } from './answerer.js';
+import { generateStructuredJson, type BrainConfig } from './llm.js';
 import {
   ScribeOutputSchema,
-  extractJsonObject,
   formatForG2,
   sanitizeLensLine,
 } from './schemas.js';
 
-const DEFAULT_FAST_MODEL = 'claude-haiku-5-5';
 const MAX_COMMITMENT_CHARS = 60;
+const SCRIBE_JSON_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  properties: {
+    commitments: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          text: { type: 'string' },
+          owner: { type: 'string' },
+          due: { type: 'string' },
+          evidence: { type: 'string' },
+        },
+        required: ['text', 'owner', 'evidence'],
+      },
+    },
+  },
+  required: ['commitments'],
+};
 
 const DEDUPE_STOP_WORDS = new Set([
   'a', 'about', 'an', 'and', 'at', 'by', 'for', 'from', 'in', 'into', 'it',
@@ -177,16 +193,6 @@ function formatCommitmentText(text: string): string {
   return formatted ?? '';
 }
 
-function extractTextFromAnthropicMessage(
-  content: Anthropic.Messages.ContentBlock[],
-): string {
-  return content
-    .filter((block): block is Anthropic.Messages.TextBlock => block.type === 'text')
-    .map((block) => block.text)
-    .join('\n')
-    .trim();
-}
-
 export async function extractCommitments(params: {
   newTranscript: string;
   existingCommitments: Commitment[];
@@ -198,9 +204,8 @@ export async function extractCommitments(params: {
     return [];
   }
 
-  const apiKey = params.config.apiKey?.trim();
-  if (!apiKey) {
-    throw new Error('Anthropic API key is not configured on the server.');
+  if (!params.config.geminiApiKey?.trim() && !params.config.groqApiKey?.trim()) {
+    throw new Error('Add a Gemini or Groq API key on the server to enable live AI.');
   }
 
   const todayIso =
@@ -224,20 +229,16 @@ ${existingSummary}
 New Transcript Segment:
 ${transcript}`;
 
-  const client = new Anthropic({ apiKey });
-  const model = params.config.fastModel?.trim() || DEFAULT_FAST_MODEL;
-
-  const response = await client.messages.create({
-    model,
-    max_tokens: 600,
+  const { data: parsed } = await generateStructuredJson({
+    task: 'fast',
+    systemPrompt: SCRIBE_SYSTEM_PROMPT,
+    userPrompt,
+    schema: ScribeOutputSchema,
+    jsonSchema: SCRIBE_JSON_SCHEMA,
     temperature: 0,
-    system: SCRIBE_SYSTEM_PROMPT,
-    messages: [{ role: 'user', content: userPrompt }],
+    maxTokens: 600,
+    config: params.config,
   });
-
-  const rawText = extractTextFromAnthropicMessage(response.content);
-  const rawJson = extractJsonObject(rawText);
-  const parsed = ScribeOutputSchema.parse(rawJson);
 
   const candidates: Commitment[] = [];
   for (const item of parsed.commitments) {

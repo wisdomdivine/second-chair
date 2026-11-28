@@ -12,7 +12,7 @@
     "eval": "tsx ../eval/run-eval.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.52.0",
+    "@google/genai": "^3.6.1",
     "@hono/node-server": "^1.14.0",
     "@second-chair/contracts": "*",
     "@supabase/supabase-js": "^2.49.0",

@@ -1,21 +1,32 @@
 import { randomUUID } from 'node:crypto';
-import Anthropic from '@anthropic-ai/sdk';
 import type { AnswerCard, NoteChunk } from '@second-chair/contracts';
+import { generateStructuredJson, type BrainConfig } from './llm.js';
 import { NotesIndex } from './notesIndex.js';
 import {
   AnswerOutputSchema,
-  extractJsonObject,
   formatForG2,
   sanitizeLensLine,
 } from './schemas.js';
 
-export interface BrainConfig {
-  apiKey?: string;
-  answerModel?: string;
-  fastModel?: string;
-}
+export type { BrainConfig };
 
-const DEFAULT_ANSWER_MODEL = 'claude-sonnet-5-5';
+const ANSWER_JSON_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  properties: {
+    lines: {
+      type: 'array',
+      items: { type: 'string' },
+      minItems: 1,
+      maxItems: 3,
+    },
+    sourceTitle: { type: 'string' },
+    confidence: {
+      type: 'string',
+      enum: ['high', 'low', 'none'],
+    },
+  },
+  required: ['lines', 'confidence'],
+};
 const TRANSCRIPT_TAIL_CHARS = 1200;
 
 const ANSWERER_SYSTEM_PROMPT = `You are Second Chair, a live meeting assistant displaying ultra brief answers on Even G2 smart glasses.
@@ -126,16 +137,6 @@ function buildUserPrompt(params: {
   return parts.join('\n\n');
 }
 
-function extractTextFromAnthropicMessage(
-  content: Anthropic.Messages.ContentBlock[],
-): string {
-  return content
-    .filter((block): block is Anthropic.Messages.TextBlock => block.type === 'text')
-    .map((block) => block.text)
-    .join('\n')
-    .trim();
-}
-
 export async function answerFromNotes(params: {
   transcript: string;
   notesIndex: NotesIndex;
@@ -157,9 +158,8 @@ export async function answerFromNotes(params: {
     };
   }
 
-  const apiKey = params.config.apiKey?.trim();
-  if (!apiKey) {
-    throw new Error('Anthropic API key is not configured on the server.');
+  if (!params.config.geminiApiKey?.trim() && !params.config.groqApiKey?.trim()) {
+    throw new Error('Add a Gemini or Groq API key on the server to enable live AI.');
   }
 
   const transcriptTail = getTranscriptTail(params.transcript);
@@ -184,29 +184,20 @@ export async function answerFromNotes(params: {
     };
   }
 
-  const client = new Anthropic({ apiKey });
-  const model = params.config.answerModel?.trim() || DEFAULT_ANSWER_MODEL;
-
-  const response = await client.messages.create({
-    model,
-    max_tokens: 300,
+  const { data: parsed } = await generateStructuredJson({
+    task: 'answer',
+    systemPrompt: ANSWERER_SYSTEM_PROMPT,
+    userPrompt: buildUserPrompt({
+      transcriptTail,
+      explicitQuery: params.explicitQuery,
+      chunks: retrievedChunks,
+    }),
+    schema: AnswerOutputSchema,
+    jsonSchema: ANSWER_JSON_SCHEMA,
     temperature: 0,
-    system: ANSWERER_SYSTEM_PROMPT,
-    messages: [
-      {
-        role: 'user',
-        content: buildUserPrompt({
-          transcriptTail,
-          explicitQuery: params.explicitQuery,
-          chunks: retrievedChunks,
-        }),
-      },
-    ],
+    maxTokens: 350,
+    config: params.config,
   });
-
-  const rawText = extractTextFromAnthropicMessage(response.content);
-  const rawJson = extractJsonObject(rawText);
-  const parsed = AnswerOutputSchema.parse(rawJson);
 
   const formattedLines = formatForG2(parsed.lines, 3, 42);
   const joinedLower = formattedLines.join(' ').toLowerCase().replace(/\.+$/, '').trim();

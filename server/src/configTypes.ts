@@ -7,10 +7,12 @@ export interface ServerConfig {
   sessionSecret: string;
   supabaseUrl?: string;
   supabaseServiceRoleKey?: string;
-  anthropicApiKey?: string;
-  anthropicAnswerModel: string;
-  anthropicFastModel: string;
+  geminiApiKey?: string;
+  geminiAnswerModel: string;
+  geminiFastModel: string;
   groqApiKey?: string;
+  groqAnswerModel: string;
+  groqFastModel: string;
   openaiApiKey?: string;
   notionToken?: string;
   notionNotesRootId?: string;
@@ -28,9 +30,15 @@ export function getIntegrationStatus(
   config: ServerConfig,
   storageBackend: 'supabase' | 'sqlite',
 ): IntegrationStatus {
+  const hasGemini = Boolean(config.geminiApiKey);
+  const hasGroq = Boolean(config.groqApiKey);
+  const ai =
+    hasGemini && hasGroq ? 'gemini-groq' : hasGemini ? 'gemini' : hasGroq ? 'groq' : 'none';
+
   return {
     supabase: Boolean(config.supabaseUrl && config.supabaseServiceRoleKey),
-    anthropic: Boolean(config.anthropicApiKey),
+    ai,
+    gemini: hasGemini,
     stt: config.groqApiKey ? 'groq' : config.openaiApiKey ? 'openai' : 'none',
     notion: Boolean(config.notionToken),
     googleOAuth: Boolean(config.googleClientId && config.googleClientSecret),

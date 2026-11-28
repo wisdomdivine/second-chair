@@ -53,7 +53,8 @@ export type MeetingSession = {
 
 export type IntegrationStatus = {
   supabase: boolean;
-  anthropic: boolean;
+  ai: 'gemini-groq' | 'gemini' | 'groq' | 'none';
+  gemini: boolean;
   stt: 'groq' | 'openai' | 'none';
   notion: boolean;
   googleOAuth: boolean;

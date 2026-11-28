@@ -143,9 +143,9 @@ async function runOfflineRetrievalEval(): Promise<{
 }
 
 async function runLiveBrainEval(config: BrainConfig): Promise<void> {
-  console.log('\n=== Phase 2: Live Claude Brain Evaluation ===');
+  console.log('\n=== Phase 2: Live Gemini & Groq Brain Evaluation ===');
   console.log(
-    `Models: Answerer=${config.answerModel ?? 'claude-sonnet-5-5'}, Scribe=${config.fastModel ?? 'claude-haiku-5-5'}\n`,
+    `Models: Gemini=${config.geminiAnswerModel ?? 'gemini-3.5-flash-lite'}, Groq=${config.groqAnswerModel ?? 'openai/gpt-oss-120b'}\n`,
   );
 
   const globalIndex = buildGlobalIndex(EVAL_MEETINGS);
@@ -292,7 +292,7 @@ async function runLiveBrainEval(config: BrainConfig): Promise<void> {
   const recall =
     scribeTotalExpected > 0 ? scribeTruePositives / scribeTotalExpected : 0;
 
-  console.log('\nLive Claude Evaluation Summary:');
+  console.log('\nLive Gemini & Groq Evaluation Summary:');
   console.log(
     `  In-Notes Fact Hit Rate     : ${inNotesFactHits}/${inNotesTotal} (${pct(inNotesFactHits, inNotesTotal)})`,
   );
@@ -319,16 +319,20 @@ async function runLiveBrainEval(config: BrainConfig): Promise<void> {
 async function main(): Promise<void> {
   const retrieval = await runOfflineRetrievalEval();
 
-  const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
-  if (apiKey) {
+  const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
+  const groqApiKey = process.env.GROQ_API_KEY?.trim();
+  if (geminiApiKey || groqApiKey) {
     await runLiveBrainEval({
-      apiKey,
-      answerModel: process.env.ANTHROPIC_ANSWER_MODEL?.trim() || 'claude-sonnet-5-5',
-      fastModel: process.env.ANTHROPIC_FAST_MODEL?.trim() || 'claude-haiku-5-5',
+      geminiApiKey,
+      groqApiKey,
+      geminiAnswerModel: process.env.GEMINI_ANSWER_MODEL?.trim() || 'gemini-3.5-flash-lite',
+      geminiFastModel: process.env.GEMINI_FAST_MODEL?.trim() || 'gemini-3.5-flash-lite',
+      groqAnswerModel: process.env.GROQ_ANSWER_MODEL?.trim() || 'openai/gpt-oss-120b',
+      groqFastModel: process.env.GROQ_FAST_MODEL?.trim() || 'openai/gpt-oss-20b',
     });
   } else {
     console.log(
-      '\nSkipping Phase 2 (Live Claude Answerer & Scribe): ANTHROPIC_API_KEY is not set in .env.',
+      '\nSkipping Phase 2 (Live Brain Eval): neither GEMINI_API_KEY nor GROQ_API_KEY is set in .env.',
     );
   }
 

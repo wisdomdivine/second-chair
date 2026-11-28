@@ -299,7 +299,7 @@ describe('Brain guard rails and commitment deduplication', () => {
     expect(typeof card.latencyMs).toBe('number');
   });
 
-  it('throws clear error when Anthropic API key is missing across brain functions', async () => {
+  it('throws clear error when both Gemini and Groq API keys are missing across brain functions', async () => {
     const index = new NotesIndex();
     index.indexChunks(chunkPageContent(EVAL_MEETINGS[0]!.pages[0]!));
 
@@ -309,7 +309,7 @@ describe('Brain guard rails and commitment deduplication', () => {
         notesIndex: index,
         config: {},
       }),
-    ).rejects.toThrow('Anthropic API key is not configured on the server.');
+    ).rejects.toThrow('Add a Gemini or Groq API key on the server to enable live AI.');
 
     await expect(
       extractCommitments({
@@ -317,14 +317,14 @@ describe('Brain guard rails and commitment deduplication', () => {
         existingCommitments: [],
         config: {},
       }),
-    ).rejects.toThrow('Anthropic API key is not configured on the server.');
+    ).rejects.toThrow('Add a Gemini or Groq API key on the server to enable live AI.');
 
     await expect(
       draftFollowUpEmail({
         approvedCommitments: [],
         config: {},
       }),
-    ).rejects.toThrow('Anthropic API key is not configured on the server.');
+    ).rejects.toThrow('Add a Gemini or Groq API key on the server to enable live AI.');
   });
 
   it('returns empty array for empty transcript in extractCommitments without needing API key', async () => {

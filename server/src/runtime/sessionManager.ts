@@ -251,9 +251,12 @@ export class SessionManager {
       explicitQuery,
       notesIndex: runtime.notesIndex,
       config: {
-        apiKey: this.config.anthropicApiKey,
-        answerModel: this.config.anthropicAnswerModel,
-        fastModel: this.config.anthropicFastModel,
+        geminiApiKey: this.config.geminiApiKey,
+        groqApiKey: this.config.groqApiKey,
+        geminiAnswerModel: this.config.geminiAnswerModel,
+        geminiFastModel: this.config.geminiFastModel,
+        groqAnswerModel: this.config.groqAnswerModel,
+        groqFastModel: this.config.groqFastModel,
       },
     });
 
@@ -426,9 +429,12 @@ export class SessionManager {
         gmailDraftPreview = await draftFollowUpEmail({
           approvedCommitments: approved,
           config: {
-            apiKey: this.config.anthropicApiKey,
-            answerModel: this.config.anthropicAnswerModel,
-            fastModel: this.config.anthropicFastModel,
+            geminiApiKey: this.config.geminiApiKey,
+            groqApiKey: this.config.groqApiKey,
+            geminiAnswerModel: this.config.geminiAnswerModel,
+            geminiFastModel: this.config.geminiFastModel,
+            groqAnswerModel: this.config.groqAnswerModel,
+            groqFastModel: this.config.groqFastModel,
           },
         });
 
@@ -570,7 +576,7 @@ export class SessionManager {
 
   private async runScribeOnce(runtime: ActiveSessionRuntime): Promise<void> {
     if (runtime.scribeRunning) return;
-    if (!this.config.anthropicApiKey) return;
+    if (!this.config.geminiApiKey && !this.config.groqApiKey) return;
 
     const { text, latestChunkId } = runtime.audioBuffer.getNewTranscriptSince(runtime.lastScribeChunkId);
     if (!text.trim() || text.trim().length < 20) return;
@@ -583,9 +589,12 @@ export class SessionManager {
         existingCommitments: existing,
         todayIso: new Date().toISOString().slice(0, 10),
         config: {
-          apiKey: this.config.anthropicApiKey,
-          answerModel: this.config.anthropicAnswerModel,
-          fastModel: this.config.anthropicFastModel,
+          geminiApiKey: this.config.geminiApiKey,
+          groqApiKey: this.config.groqApiKey,
+          geminiAnswerModel: this.config.geminiAnswerModel,
+          geminiFastModel: this.config.geminiFastModel,
+          groqAnswerModel: this.config.groqAnswerModel,
+          groqFastModel: this.config.groqFastModel,
         },
       });
 
