@@ -14,6 +14,11 @@ AI Assistants & Work (Heads Up: Even Realities Hackathon by TVM Ventures & Daos 
 
 Core integrations: **Gemini** (`gemini-3.5-flash-lite`) and **Groq** (`whisper-large-v3-turbo` STT + `openai/gpt-oss` fallback), **Notion**, and **Google Workspace (Gmail)**, backed by **Supabase**, **Cloudflare Pages & Workers**, and live **Even Hub SDK 0.0.16** hardware & simulator support.
 
+## Demo and Launch Videos
+
+- **Full End to End Demo (`1m 51s`, 1080p)**: [Watch on YouTube](https://youtu.be/0XAFBE5yVv0) or view [docs/second-chair-demo.mp4](docs/second-chair-demo.mp4) (step by step Gmail pairing, live Q3 Pricing Notes lens answers, zero guessing check, Scribe capture, and live Notion task creation)
+- **Animated Product Launch Teaser (`36s`, 60 fps)**: [docs/second-chair-launch.mp4](docs/second-chair-launch.mp4)
+
 ## Visual Walkthrough & Verification Evidence
 
 ![Second Chair Desktop Overview with 3D Even G2 Glasses Viewer](docs/media/desktop-overview.png)
